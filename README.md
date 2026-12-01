@@ -16,7 +16,7 @@ Nine related multi-agent skills:
 
 Skills for Claude Code and Codex with no command, loaded by the agent itself from their descriptions:
 
-- **`t3-council/`** — used whenever the user asks to use the council. In a T3 Code thread, Opus, Fable, Sol, and Astra advisers work on the same request independently; a Fable synthesizer treats their answers as evidence and returns one result to the invoking agent, which stays responsible for the task. It needs the `t3-code` MCP tools (`delegate_task`); model IDs are named once in the skill's Roles table. It is separate from the explicit `$council` and `/q` skills.
+- **`t3-council/`** — used whenever the user asks to use the council. In a T3 Code thread, Opus, Fable, Sol, Astra, and Neon advisers work on the same request independently; a Fable synthesizer treats their answers as evidence and returns one result to the invoking agent, which stays responsible for the task. It needs the `t3-code` MCP tools (`delegate_task`); model IDs are named once in the skill's Roles table. It is separate from the explicit `$council` and `/q` skills.
 - **`paper-writing/`** — the agent loads it from its description whenever it writes, edits, or reviews a scientific paper. `SKILL.md` covers the argument, agent-specific write-up mistakes, citations, and prose; `references/` holds the rules and revision patterns for prose and the conventions for mathematics and computational experiments.
 
 `hybrid-review` and `hybrid-implement` reuse `hybrid-council`'s runner through in-repository relative symlinks, so the runner has one source file.
