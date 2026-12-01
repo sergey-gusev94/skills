@@ -1,6 +1,6 @@
 ---
 name: t3-council
-description: Use whenever the user asks to use, ask, or consult the council. Five advisers on different models (Opus, Fable, Sol, Astra, Neon) work on the same request, and a Fable synthesizer combines their answers into one result for you.
+description: Use whenever the user asks to use, ask, or consult the council, including when they write a similar-sounding word such as "counsel" or "console" instead (for example, "ask the console"). Read those words as "council" only when the user clearly means this group of advisers, not a terminal, a log console, legal counsel, or advice in general. Five advisers on different models (Opus, Fable, Sol, Astra, Neon) work on the same request, and a Fable synthesizer combines their answers into one result for you.
 user-invocable: false
 ---
 
