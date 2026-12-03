@@ -1,6 +1,6 @@
 ---
 name: t3-build
-description: Complete a substantial file-based task in T3 Code through Opus-implemented commits, each reviewed by an Opus workflow and Sol- and Astra-led Codex reviews, with independent parts built in parallel worktrees.
+description: Complete a substantial file-based task in T3 Code through Opus-implemented commits, each reviewed by an Opus workflow, Sol- and Astra-led Codex reviews, and a Neon review, with independent parts built in parallel worktrees.
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,7 @@ This skill requires a T3 Code thread with the `t3-code` orchestration tools and 
 - **Implementer:** one native subagent, always with model `opus` and `effort` `high`. It is the only writer in its checkout and never commits. When it fails at an increment or fix batch, diagnose the failure yourself and give it, or a fresh implementer, a sharper brief.
 - **Opus review:** a Workflow whose agents use model `opus` and `effort` `high`. In milestone and final reviews, the agent given the entire target uses model `fable` instead. Apart from part leads, this is the only agent you start on `fable`.
 - **Codex reviews:** one `delegate_task` each with provider `codex` and `reasoningEffort` `high`: Sol uses model `gpt-6.2-sol`, Astra uses `gpt-6.2-astra`.
+- **Neon review:** one `delegate_task` with provider `antigravity`, model `gemini-4-neon`, and `thought_level` `high`.
 - **Part lead:** one `delegate_task` with provider `claudeAgent`, model `claude-fable-5-2`, `effort` `high`, `role: implementation`, and `isolation: worktree`. It builds one parallel part as described under Parallel parts.
 
 Every agent you start uses high reasoning effort. Set the model and effort explicitly on every subagent and workflow agent you start: one started without a model inherits yours, and one started without an effort may run below high. Any agent that Roles does not cover uses `opus` with `effort` `high`.
@@ -49,10 +50,11 @@ Supply every reviewer with the task, intended outcomes, exact review boundary, a
 
 All reviewers must stay read-only and return concrete findings with precise locations, evidence, and impact, or state that they found none. Record `git status` and the diff before starting, and keep the target unchanged until every review finishes. If the tree changed during review, stop and report it to the user.
 
-For every full review round, start these three reviews in parallel:
+For every full review round, start these four reviews in parallel:
 
 1. **Opus workflow.** Write a review Workflow suited to this target. Choose its review dimensions and number of agents in proportion to the change's size and risk, give at least one agent the entire target, and have findings verified before the workflow returns them. Set every agent's `model` and `effort` as Roles specifies. You may rerun an earlier review workflow's `scriptPath` with new `args` when it fits.
 2. **Sol and Astra.** Delegate one review to each with `mode: async`, `role: review`, and a new `clientRequestId` per reviewer for each round. Tell each to plan its own review, start fresh, independent subagents on its own model at high reasoning effort, with their number proportional to the target's size and risk, give at least one of them the entire target, then verify their findings against the actual work and return only those it judges correct and worth fixing.
+3. **Neon.** Delegate one review with `mode: async`, `role: review`, and a new `clientRequestId` for each round. Tell it to review the entire target itself as a single reviewer without starting subagents, verify its findings against the actual work, and return only those it judges correct and worth fixing.
 
 Completion of the workflow and the delegated tasks notifies you; inspect the target yourself while waiting. Wait for all reviews before adjudicating. Rerun a failed review once; if it fails again, continue but report the missing review as incomplete verification.
 
@@ -60,4 +62,4 @@ Judge every finding yourself against the actual work and task. Combine duplicate
 
 Send all accepted findings to the implementer as one fix batch and have it run appropriate validation. Repeat the full review round after fixes, unless every accepted finding was minor and its fix is straightforward, localized, and confidently verifiable by your own inspection and checks. If that verification reveals a broader problem or leaves material uncertainty, run the full review round.
 
-Finish a review only when no accepted finding remains unresolved and required validation passes. Investigate and resolve recoverable failures autonomously. Report missing reviews, unavailable checks, or stalled progress honestly; incomplete verification is not a passed review. If an essential blocker prevents completion, report what remains and why; do not present partial work as complete. Finish with the completed outcome, commits made, relevant validation, the number of accepted findings each review (Opus workflow, Sol, Astra) raised, deferred improvement ideas, and any unresolved limitations.
+Finish a review only when no accepted finding remains unresolved and required validation passes. Investigate and resolve recoverable failures autonomously. Report missing reviews, unavailable checks, or stalled progress honestly; incomplete verification is not a passed review. If an essential blocker prevents completion, report what remains and why; do not present partial work as complete. Finish with the completed outcome, commits made, relevant validation, the number of accepted findings each review (Opus workflow, Sol, Astra, Neon) raised, deferred improvement ideas, and any unresolved limitations.
