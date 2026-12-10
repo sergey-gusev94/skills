@@ -6,35 +6,37 @@ user-invocable: false
 
 # Writing scientific papers
 
-Write for the readers of the target venue. Assume that they know the standard concepts of the field and that they have not seen the code, the experiments, or this conversation. Many of them read only the title, the abstract, the figures, and the introduction, so these parts must make the contribution clear.
+Write for the readers of the target venue. Assume that they have not seen the code, the experiments, or this conversation. When the venue is specialist, assume they know the standard concepts of that field; when the venue is broad, multi-field, or undecided, write for a researcher from a neighboring field and define foundational terms and even standard subfield abbreviations at first use. Many readers read only the title, the abstract, the figures, and the introduction, so these parts must make the contribution clear.
 
-Language models tend to write general sentences that sound important and contain few facts. An agent that did the research itself also tends to describe the project, meaning what it tried, fixed, and checked, when the reader needs the results. An agent that has to shorten a text tends to keep every fact and pack the facts into fewer words, so that the reader has to unpack each sentence. The instructions below are written to prevent these three problems.
+Language models tend to write general sentences that sound important and contain few facts. An agent that did the research itself also tends to describe the project, meaning what it tried, fixed, and checked, when the reader needs the results. An agent that has to shorten a text, or to make it more accurate after a review, tends to keep every fact and every condition and pack them into fewer words, so that the reader has to unpack each sentence. The instructions below are written to prevent these three problems.
 
 ## Instructions, venue, and scope of the work
 
 The user's instructions come first. The author guidelines of the target venue come second, and the conventions of the existing manuscript come third. This skill gives the defaults for what they leave open.
 
-Before you draft, read the author guidelines of the venue. If you can, also read a few recent papers from the venue or earlier papers by the same authors. Follow their conventions for the order of sections, the length of the abstract, voice, tense, and citation style.
+Before you draft, read the author guidelines of the venue. If you can, also read a few recent papers from the venue or earlier papers by the same authors. Follow their conventions for the order of sections, the length of the abstract, voice, tense, and citation style. In a draft for double-blind review or a venue-neutral draft, cite the authors' earlier work in the third person, without wording that links a public repository to an internal workspace.
 
-Do the amount of work that the user asked for. If the user asks for a local edit, change only what the request needs. Keep the terms, the notation, the voice, and the references of the existing text, and leave clear sentences unchanged. If you find a scientific problem outside the request, tell the user about it. Do not correct it without telling the user. A correction from the user usually shows a pattern: apply it to everything that you write afterwards, and check the rest of the text for the same pattern. Fix the other instances if you wrote them or if the user asked for it, and say where they were; otherwise list them.
+Do the amount of work that the user asked for. If the user asks for a local edit, change only what the request needs. Keep the terms, the notation, the voice, and the references of the existing text, and leave clear sentences unchanged. If you find a scientific problem outside the request, tell the user about it; do not correct it without telling the user.
+
+A correction from the user usually shows a pattern: apply it to everything that you write afterwards, and check the rest of the text for the same pattern. Fix the other instances if you wrote them or if the user asked for it, and say where they were; otherwise list them. After a second correction of the same kind, offer to record it as a one-line reader-facing check in the project's agent instructions so later sessions and checking agents apply it.
 
 ## Decide what the paper argues before you write
 
 Before you draft or reorganize a paper, answer the following questions. The answers are for your own use and are not text for the paper.
 
-- What does the paper contribute? State the central contribution in one or two sentences. Then state the claims that make it up. There is no fixed number of claims. Use as many as the paper needs and supports. A referee must be able to check each claim, for example "we prove X under assumption Y" or "the method solves 38 of the 40 instances and the baseline solves 29". If the contribution is a framework, a data set, a benchmark, or software, state what it provides that existing ones do not provide, and what evidence shows that it is useful. Do not list activities, routine checks, or minor observations as contributions, and do not split one result into several items, because a long list of small items hides the central contribution.
-- What problem does the paper address, and what is missing in the existing work? State what is unknown or cannot be done today, and why the readers of this venue care about it.
-- Which existing work is closest, and what is new compared with it? Name the papers that a referee would think of first. For each one, state what it did and how this paper differs from it.
+- What does the paper contribute? State the central contribution in one or two sentences, then the claims that make it up. Use as many claims as the paper supports, each checkable by a referee (for example, "we prove X under assumption Y" or "the method solves 38 of 40 instances and the baseline solves 29"). For a framework, data set, benchmark, or software, state what it provides beyond existing ones and what evidence shows it is useful. Do not list activities, routine checks, or minor observations as contributions, and do not split one result into several small items that hide the main contribution.
+- What problem does the paper address, and what is missing in existing work? State what is unknown or cannot be done today, and why readers of this venue care.
+- Which existing work is closest, and what is new compared with it? Name the papers a referee would think of first, what each did, and how this paper differs.
 - What evidence supports each claim? Name the theorem, experiment, figure, or table.
-- Under which conditions do the claims hold? List the assumptions, the cases that were tested, and the cases in which the method fails or performs worse than a baseline.
+- Under which conditions do the claims hold? List the assumptions, tested cases, and cases where the method fails or trails a baseline.
 
-If the available material does not answer one of these questions, search the literature or ask the user. Do not invent an answer. If the evidence supports only a narrower claim, state the narrower claim. If the evidence supports no version of the claim, leave the claim out. In both cases, tell the user what is missing.
+If the available material leaves a question unanswered, search the literature or ask the user; never invent an answer. If the evidence supports only a narrower claim, state that narrower claim; if it supports no version of the claim, leave it out. In both cases, tell the user what is missing.
 
 ## What belongs in the paper and what belongs in the repository
 
 ### Present the method and the results in their final form
 
-Describe the method as it is now and the results as they are now. Put the material in the order that makes the argument easy to follow. This order usually differs from the order in which the work was done. Leave out earlier versions of the method, bugs that were found and fixed, approaches that were abandoned, runs that were repeated after a fix, and the order of the attempts.
+Describe the method as it is now and the results as they are now. Put the material in the order that makes the argument easy to follow. This order usually differs from the order in which the work was done. Leave out earlier versions of the method, bugs that were found and fixed, approaches that were abandoned, runs that were repeated after a fix, and the order of the attempts. When new experiments, checks, or fixes arrive during revision, update the main paper to describe the final protocol and results directly and propagate the change through dependent claims, limitations, displays, and supplements, rather than adding chronology to the main text.
 
 Include a failed approach only when its failure is a result that a reader can use, for example when it shows why an obvious method does not work. Report it as a result, with its evidence.
 
@@ -42,27 +44,25 @@ For example, this sentence reports project history: "We first used a fixed step 
 
 ### Keep details of the repository and the working environment out of the paper
 
-Do not put the following in the paper: commit hashes, checksums, file paths, names of scripts or functions, run identifiers, excerpts of logs, numbers of tests, file sizes, shell commands, and details of the machine setup that do not affect the results. The reader does not need them, and they belong in the repository. The exception is an item that is itself a subject of the paper, such as the interface of a software package that the paper presents.
+Leave out of the paper commit hashes, checksums, file paths, script or function names, run identifiers, log excerpts, test counts, file sizes, shell commands, and machine details that do not affect the results. The exception is an item that is itself the subject of the paper, such as a software package's interface.
 
-The paper needs one statement about the availability of code and data. The statement says what is available, gives the link to the repository, names the license, and states any restriction on access. One link is normally enough. Add a release tag, an archive DOI, or one commit identifier only if the venue requires it or if exact reproduction depends on it. Instructions for installing and running the code belong in the README of the repository. The statement can be one sentence: "The code and the data that reproduce all results are available at [repository link] under the [name] license."
+Include one code-and-data availability statement naming what is available, the repository link, the license, and any access restriction: "The code and the data that reproduce all results are available at [repository link] under the [name] license." Add a release tag, archive DOI, or single commit identifier only if the venue requires it or exact reproduction depends on it. Put installation and run instructions in the repository README.
 
-Some details of the setup affect the results, and these do belong in the paper: the versions of the software and the solvers, the hardware, the time limits, the tolerances, the random seeds, and the number of repetitions. State them once, in the description of the experimental setup.
+Setup details that affect results do belong in the paper: software and solver versions, hardware, time limits, tolerances, random seeds, and repetition counts. State them once, in the experimental setup.
 
 ### Report scientific evidence and leave out development checks
 
-Passing tests, code review, and runs that were repeated to confirm a fix are part of development. They give you confidence that the implementation is correct. Do not report them as results or as contributions.
-
-Validation that supports a scientific claim is evidence, and it belongs in the paper. Examples are a convergence study, a comparison with a known solution, a calibration, and an independent certificate of optimality.
+Passing tests, code review, and confirmation reruns after a fix are part of development, not results or contributions. Report scientific validation that supports a claim: a convergence study, comparison with a known solution, calibration, or an independent certificate of optimality.
 
 ### Shorten by removing material
 
-When the text has to become shorter, remove whole facts. Move them to a table, an appendix, or the repository, or delete them. Do not keep every fact and pack the facts into fewer words. One fact that is stated in full helps the reader more than four facts in parentheses and in clauses joined by semicolons. The facts that change what a result means stay in the paper.
+When text must become shorter, remove whole facts: move them to a table, appendix, or repository, or delete them. Never pack the same facts into fewer words; one fact stated in full helps more than four facts stuffed into parentheses and semicolons. Keep the facts that change what a result means. The same holds when an addition must fit a page or word limit: choose what whole sentence, secondary detail, or example leaves the main text or moves to an appendix, and never make room by compressing neighboring sentences.
 
-An appendix is part of the paper and follows the same rules. Keep an appendix only if it answers a question that a reader of the main text may have, such as the proof of a theorem or the table behind a summary.
+An appendix is part of the paper and follows the same rules. Keep in an appendix what deepens the main argument for a reader, such as a proof, an overview of selected methods, or the table behind a summary. Move audit-only records, such as diagnostic breakdowns, per-run logs, or chronological protocol departures, to a supplement or repository unless a main claim depends on them. Give main-text pointers positive signposts stating what the reader will find there, rather than bare parenthetical references or negative wording about what the reader can skip. When releasing separate companion supplements, name the main paper on each supplement's title page and opening section, and make every cross-document reference unambiguous about which document it targets.
 
 ### Use terms that the reader knows
 
-During the work you gave names to variables, branches, experiments, and variants of the method. The reader does not know these names. Replace each one with the established term of the field or with a short description. If the paper introduces a concept that needs a new name, define the name in a full sentence where it first appears, and then use exactly that name. Do not join words with hyphens to form a new label and then use the label as if it were a standard term. The same applies to labels in figures and tables, to terms that already mean something else to the readers, and to specialist terms when the paper addresses more than one field.
+Replace working-session names for variables, branches, experiments, and method variants with established field terms or short descriptions. Coin a new term only for a concept the paper uses repeatedly, define it in a full sentence at first use, and avoid giving a paper-specific meaning to an everyday word when a plain description works. Do not join words with hyphens into an ad-hoc label. When modifying an existing system, model, or baseline, give each version one short fixed tag (such as upstream, patched baseline, and proposed version) and use those exact tags across text, tables, and figures; never use the bare upstream name to mean the modified version. Apply the same clarity rules to figure and table labels, terms that mean something else to the target readers, and specialist terms in multi-field papers.
 
 ### Mark missing information and never guess it
 
@@ -70,47 +70,25 @@ Never guess a value, a result, or a reference. In a working draft, mark missing 
 
 ## Scope, limitations, and disclosures
 
-Agents often add statements about what the paper does not claim, what is not a contribution, what a result does not establish, and what was not attempted. These statements take space from the results and make the results hard to find. The following rules keep the information that the reader needs and remove the rest.
+State the scope of a claim positively as part of the claim wherever the claim appears, including the abstract. Write "for convex problems, the method converges at a linear rate" or "we tested on the 40 instances with at most 50 variables", not a separate sentence saying what you do not claim. If a claim exceeds its evidence, replace it with the supported claim instead of attaching a disclaimer.
 
-State the scope of a claim as part of the claim, in positive form. The conditions under which a claim holds belong to the claim, so give them wherever the claim appears, including the abstract. Write "for convex problems, the method converges at a linear rate" or "we tested the method on the 40 instances that have at most 50 variables". Do not add a separate sentence such as "we do not claim convergence for nonconvex problems" or "we do not claim that the method scales to larger instances".
+Discuss each limitation once, concretely, where the venue expects limitations, without repeating it across the abstract, introduction, results, and conclusion. A limitation names the result it affects and says how it changes interpretation. Keep each limitation in proportion: note briefly what safeguards already exist, and distinguish what the study chose not to run from what existing tools in the field do not typically provide. A future-work proposal states what it would establish and at what cost; omit obvious proposals.
 
-If a claim is stronger than its evidence, replace it with the claim that the evidence supports. Do not keep the strong claim and attach a disclaimer to it.
-
-Discuss each limitation once. A limitation belongs in the paper if a reader needs it to use or interpret the results. Explain it concretely in the place where the venue expects limitations. Do not repeat the discussion in the abstract, the introduction, the results, and the conclusion.
-
-A limitation names the result that it affects and says how it changes what the result means. A proposal for future work says what the step would show that the present work does not show, and what it would cost. Leave out proposals that any reader would think of.
-
-Report the facts that change what a result means. State plainly when the results cover only a subset of the data, when instances were excluded, when a setting was chosen after the results were seen, when the data are synthetic, and when an example is illustrative or reconstructed rather than verbatim. Report the failures, the time-outs, and the cases in which a baseline performs better. State each fact once, where the result is reported. These facts stay in the paper even though the project history is left out.
-
-Leave out the following:
-
-- sentences that say what the paper does not claim or what it is not
-- lists of things that are not contributions
-- answers to objections that nobody has raised
-- qualifiers on statements that the evidence fully supports
-- comments on how the text was written, revised, or checked
-
-Use this test for a sentence that says what the paper does not do or does not show. Keep the sentence if a reader would otherwise draw a wrong conclusion that matters, for example that the results cover a case that was excluded. Delete it in all other cases.
+Report once, where the result appears, every fact that changes what a result means: subset coverage, excluded instances, post-hoc settings, synthetic data, illustrative or reconstructed examples, failures, time-outs, and cases where a baseline wins. Leave out lists of non-claims, answers to unraised objections, stacked qualifiers on supported statements, and remarks on how the text was revised (`references/prose.md` lists these patterns). Keep a negative statement only if a reader would otherwise draw a wrong conclusion that matters; delete it in all other cases.
 
 ## Claims, citations, and numbers
 
 ### Citations
 
-Search the literature before you write about it. Search for the closest existing work with the terms of the field and their synonyms. Follow the references of the papers that you find, and look at the papers that cite them. The paper should cite the closest existing work, the standard baselines, recent results, and the source of every method, data set, benchmark, and software package that it uses.
+Search the literature with field terms and synonyms before writing about it, following references forward and backward. Cite the closest existing work, standard baselines, recent results, and every method, data set, benchmark, and software package used. Compare the paper directly with the closest work (what it did and how this paper differs), cite background sources without forced comparisons, and distinguish standard parts of the method from new ones.
 
-Open every source that you add or change in the reference list, and cite it only for a statement that it makes. Copy the bibliographic data from the publisher's page, the DOI record, or the arXiv record. Do not write a reference from memory, because references written from memory often have wrong authors, years, or venues, and some of them do not exist. Never invent a reference. Venues reject papers that contain fabricated references, and arXiv can suspend their authors. If you cannot verify a reference that you want to add, leave it out and tell the user. If a reference that is already in the manuscript looks wrong, report it to the user and do not delete it yourself.
-
-Compare the paper directly with the closest existing work. State what each of these works did and how this paper differs from it. Cite a background source for the statement that it supports, without a comparison. State which parts of the method are standard and which are new.
+Open every source you add or change and cite it only for a statement it actually makes. Copy bibliographic data from the publisher, DOI, or arXiv record; never write references from memory or invent them (fabricated references cause rejections and arXiv suspensions). If you cannot verify a new reference, omit it and tell the user; if an existing reference looks wrong, report it without deleting it yourself.
 
 ### Novelty
 
-The paper must say explicitly what is new. State it in the introduction, together with the contributions, and in the abstract. A reader should not have to work out the novelty from the related work.
+State explicitly what is new in both the abstract and the introduction, as a concrete difference from named prior work: "The methods in [3, 7] require linear constraints. Our method handles quadratic constraints and keeps the same convergence guarantee."
 
-State the novelty as a specific difference from the closest existing work. Name what is new, for example a method, a result, a guarantee, an application, or a data set, and name the work that it differs from. For example: "The methods in [3, 7] require linear constraints. Our method handles quadratic constraints and keeps the same convergence guarantee."
-
-If the paper is the first to do something, say so. Write this claim narrowly, so that it names the exact property and the exact class of problems: "To the best of our knowledge, this is the first method that solves [class of problems] with [property]." Use "to the best of our knowledge" in such a claim, because no search covers all of the literature. Use the phrase once for each claim of this kind, and do not attach it to other statements.
-
-Claim that the paper is the first only after you have searched for that specific claim, or when the user states it. A referee who knows an earlier work with the same property will reject the claim and may then doubt the other claims of the paper. If you could not search well enough, state the difference from the closest work that you know, and ask the user in your message to confirm the claim before it goes into the paper.
+If the paper is the first to achieve something, state it narrowly with the exact property and problem class, using "to the best of our knowledge" once for that claim. Make a "first", "new result", or "new best" claim only after searching specifically for it, or when the user states it. Check whether the same problems or instances appear under other names in overlapping public benchmarks and check the authors' own earlier public papers, preprints, or repositories; disclose any overlap explicitly. If you could not search thoroughly enough, state the difference from the closest known work and ask the user in your message to confirm the claim.
 
 ### The strength of claims
 
@@ -134,12 +112,26 @@ The venue decides the names of the sections, their order, and their format. The 
 - The abstract gives the context in one or two sentences, then the gap, what the paper does, the main results with the conditions under which they hold, and what follows from the results. Where the results are quantitative, give the few numbers that carry the main result. A reader must understand the abstract without the paper, so it has no undefined abbreviations and no references to the body.
 - The introduction goes from the problem to the gap and then to the contribution, and it states the main result. It states the contributions and what is new in them explicitly, as a list or as a paragraph, whichever the venue uses. For each contribution it says what the paper establishes or provides, and then names the section, theorem, or table that supports it. A list of what each section contains is an outline and states no contribution. It also relates the paper to the closest existing work, even if a longer discussion comes later.
 - The related work is organized by idea. It compares approaches by their assumptions, methods, guarantees, and evidence. A series of one-sentence summaries of papers is not a comparison.
-- The method section describes the final method precisely enough that a reader can implement it. A theory section gives the argument precisely enough that a reader can check it. Both define every term and symbol before they use it, and give the intuition or a small example before the general case. Wherever the paper names a method or a component, it says what the component acts on and what it does before it reports how it performs, and states which behavior is new in this paper and how the component relates to the others.
-- The results are organized by claim or by research question. Each paragraph states a finding, gives the evidence, and says what the finding means for the claim. When the results are aggregate numbers, also show a concrete instance, and say what it illustrates.
-- Each figure and table either supports a claim or explains the method, and the text cites it where it is needed. Label the axes, rows, columns, and categories in words where space allows, so that the caption has little to define. The caption says what the figure shows and what the reader should conclude from it, and defines what the labels leave open, so that a reader understands the figure without the body text. The setup and the discussion belong in the text. Combine tables that present the same data in several ways.
+- The method section describes the final method precisely enough that a reader can implement it, and a theory section gives the argument precisely enough that a reader can check it. Both define every term and symbol before they use it, and give the intuition or a small example before the general case.
+- The results are organized by claim or by research question. Each paragraph states a finding, gives the evidence, and says what the finding means for the claim. When the results are aggregate numbers, show a concrete instance when it explains a mechanism, an exception, or what the aggregate means, and say what it illustrates.
+- Each figure and table either supports a claim or explains the method, and the text cites it where needed. Do not add a table whose content is already covered in one or two sentences of prose and belongs in a supplement; combine tables that present the same data in several ways.
+  - Check every results table with a one-row test: read one representative row using only the display, its headers, and its note, and verify that you can identify the quantity, the comparator, the conditions, and what any blank or marked cell means.
+  - Name axes, rows, columns, and spanners for what the cells actually show (for example, "Improved bounds" rather than bare "Bounds" when only improvements appear), and use the same fixed names for compared versions across text, tables, and figures. Omit all-empty columns and state the zero count once in the caption.
+  - Keep the top caption concise: state what the display shows and what to conclude from it, include the source name and access date for live external benchmarks, and place symbol, dash, and superscript legends in a short note directly below the table. Keep visual conventions consistent across figures while preserving grayscale legibility.
 - The conclusion says what a reader can now do or now knows, and what is still open. It does not repeat the abstract.
 
-The central contribution appears in the title, the abstract, the introduction, and the conclusion. Apart from that, do not repeat material. Give each topic space according to its weight in the argument. State a secondary result or a safeguard once, because a reader takes a topic that returns in every section for a main claim. Define each term once in the body. The abstract, the captions, and the statements of theorems repeat the definitions and conditions that they need, because readers read them separately. Do not begin a section with a summary of an earlier section. Do not add sections, lists of future work, or closing paragraphs that the content does not need.
+### Explain methods and components
+
+Whenever the paper describes or summarizes a method or component, including in an appendix, explain it in plain terms before reporting performance:
+
+- What fails or is slow without it.
+- What general input or structure it acts on or detects, not merely the name of a test case or dataset.
+- What it transforms, eliminates, or computes, and which behavior is new in this paper.
+- Why that avoids the bottleneck, with the single contrast or quantity that shows the gain.
+
+State applicability conditions after the idea, not stacked ahead of it. Keep in a summary only the conditions a reader needs to know when it applies; give complete admission or implementation conditions once in the formal statement, appendix, or supplement. When several items share the same conventions, tolerances, or fallbacks, state those once before the items. If you explained a passage to the user in conversation and they understood it, base the paper text on that explanation, shortening by dropping steps rather than merging them into one clause.
+
+The central contribution appears in the title, abstract, introduction, and conclusion; avoid repeating other material. Give each topic space in proportion to its weight in the argument, and state secondary results or safeguards once so readers do not mistake them for main claims. Define each term where it first appears in the body; abstracts, captions, and theorem statements repeat definitions they need. When a paper-specific term (especially an ordinary English phrase with a special meaning) reappears far from its definition in a heading, table, figure, or appendix, make the heading explicit or add a brief reminder. Do not open a section by summarizing the previous one, and omit unnecessary closing paragraphs or future-work lists.
 
 ## Sentences and paragraphs
 
@@ -149,14 +141,24 @@ Read `references/prose.md` before you draft or edit prose. It gives these rules 
 
 ## Revise in passes
 
-Revise for one kind of problem at a time, in this order.
+The four passes below describe a full revision. Most work on a paper consists of small local edits and passages proposed in chat. Before proposing or inserting any local edit, reread it with the surrounding paragraph and check that each sentence has one main point, every term is standard or defined earlier, no clause exists only to forestall criticism, and every statement is true as written. Treat two parentheticals, a semicolon joining distinct findings, more than two numbers, or stacked conditions ahead of the main clause as signals to split or simplify. Pair accuracy edits with clarity edits: after an accuracy edit, repeat this clarity check; after a clarity or length edit, compare with the previous version to confirm no number, necessary condition, or key comparison showing why the method matters was dropped. A clean build does not check the text.
 
-1. Argument. Read only the title, the abstract, the first sentence of each paragraph, and the captions. Check that they give the argument and that the paper contains the evidence for every claim in the abstract and the introduction.
-2. Evidence. Compare each number with its source, and compare each citation that you added with the work that it cites. Check descriptions of the method and the work in the same way, including modifiers, "every" and "only", stated causes, and process diagrams. Check that the text cites every figure and table. If the manuscript can be compiled, compile it and correct undefined references and citations. Then inspect the rendered pages: each figure and table should be legible near its first citation, the reader should easily see where the body text resumes after a float, and each link you added should open the material it names.
-3. Reader. Read the paper as a person who knows the field and knows nothing about the project. For each paragraph, state its point in one plain sentence. For a method, check that the reader can tell what it does and what is new in it; for a finding, check what was compared and what changed. Rewrite any paragraph that fails this test, even if it becomes longer. Also look for terms that are used before they are defined, names from the working session, missing steps, paragraphs that do not connect to the text before them, repeated explanations, and statements about what the paper does not do. If a reader without context is available, ask that reader what the paper claims and what is new, and compare the answers with your own.
-4. Prose. Read the list of patterns in `references/prose.md` and edit the text against it once. To correct a pattern, rewrite the sentence so that it states its point. A synonym for the marked word does not correct the pattern. Do not lose evidence, numbers, citations, or necessary conditions when you edit for style.
+For a full revision, revise for one kind of problem at a time, in this order.
 
-A review by another agent tends to ask for more caveats, detail, and qualifiers. Add only what the reader needs.
+1. Argument. Read only the title, abstract, first sentence of each paragraph, and captions. Verify that they give the argument and that the paper supports every claim in the abstract and introduction.
+2. Evidence.
+   - Check every number against its source and every added citation against the work it cites. Check method descriptions, modifiers, "every" and "only", group orientation sentences, stated causes, and process diagrams with the same rigor.
+   - Sweep all abbreviations and defined terms at first use to confirm each is defined before use. Verify every figure and table is cited, and run the one-row test on every results table.
+   - When the manuscript compiles, fix undefined references and citations, then inspect rendered pages after the last layout-affecting edit: displays should be legible near first citation, body text should clearly resume after floats, and added links should open their targets. For a submission archive, test-compile in a clean directory without local auxiliary files and confirm it includes every promised ancillary file.
+3. Reader.
+   - Read as a person with the target venue's background and no project context. State each paragraph's point in one plain sentence. For a method, check that a reader can explain what fails without it, what general structure it acts on, what it changes, and why that helps; for a finding, check what was compared and what changed. Rewrite any failing paragraph, even if it becomes longer.
+   - Check for undefined terms, working-session names, missing steps, abrupt openings, repeated explanations, and non-claim filler.
+   - Self-reading misses gaps because the author knows the content. For dense method explanations, key definitions, or passages the user questioned, pass another agent only the passage and preceding manuscript text (no code, notes, or supplements), and ask it to restate the method and list what it had to infer.
+4. Prose. Edit once against the patterns in `references/prose.md`. Rewrite the sentence to state its point rather than swapping a synonym, and keep all evidence, numbers, citations, key comparisons, and necessary conditions.
+
+### Handling reviews and checking agents
+
+Reviewers, human or agent, tend to ask for more caveats, detail, and qualifiers. When asking another agent to audit or edit text, state the intended reader, the passage's purpose and abstraction level, and `references/prose.md`, and ask it to report factual errors separately from suggested additions. Fix a false or over-broad statement first by saying less: drop the wrong detail or state the claim at the level that holds, rather than piling on qualifiers. Accept an addition only if a reader would otherwise draw a wrong conclusion or miss a step; move secondary details to an appendix or supplement, or drop them. Answer a co-author's or referee's question to the user in conversation first, and edit the paper only where a reader would stumble, using the smallest fix. Never insert an apples-to-oranges comparison just to answer a comment. After applying review findings, re-run the clarity check on every changed passage.
 
 When you finish, tell the user what you could not verify, what you assumed, and what information is still missing. Before a submission, check the venue's current policy on the disclosure of AI assistance, and tell the user what it requires.
 

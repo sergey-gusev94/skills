@@ -47,6 +47,7 @@ To correct a pattern, decide what the sentence was meant to tell the reader, and
 ### Compressed text
 
 - Packed sentences. One sentence carries several results, numbers, lists in parentheses, or references to tables. Decide which fact the sentence is for and state it in full. Move the other facts to their own sentences, to a table, or out of the paper. For example: "The first filter (threshold 0.5; Section 3.2) removes 412 of 1,930 records (21%), 388 of them duplicates, lowering the error from 7.4% to 5.1% (Table 3), while the second filter removes 37 more." Rewritten: "The first filter removes about one fifth of the records, most of them duplicates, and lowers the error from 7.4% to 5.1%. The second filter removes few further records. Table 3 gives the counts."
+- Conditions before the point. A sentence stacks hypotheses or implementation requirements ahead of what the method does and why it helps. State the idea and its payoff first, then the conditions needed to know when it applies. For example: "When the matrix is symmetric positive definite, the sparsity pattern stays fixed across time steps, and the diagonal entries remain bounded away from zero, the solver reuses one symbolic Cholesky ordering and avoids repeating fill-in analysis at every step." Rewritten: "The solver avoids repeating fill-in analysis at each time step by reusing a single symbolic Cholesky ordering. This applies when the matrix is symmetric positive definite with a fixed sparsity pattern."
 - Noun strings and invented compounds. The text has a long string of nouns whose relations are unclear, or hyphenated labels that were made up during the work. Rewrite them with verbs and prepositions. Established terms stay as they are.
 - Missing or wrong connecting words. Two statements are placed next to each other, or are joined by a semicolon, a colon, or a dash, and the reader cannot tell how they are related. Add "because", "so", "but", or "although", whichever states the relation that holds. A connecting word is a claim: if "because" names a cause that you have not checked, or "while" joins statements that are not opposed, state the two facts in separate sentences.
 - Undefined short forms. Abbreviations, symbols, arrows, or code identifiers are used in place of words. Define them at first use, or write the words.
@@ -55,7 +56,7 @@ To correct a pattern, decide what the sentence was meant to tell the reader, and
 
 ### Repetition and filler
 
-- Repetition. The last sentence of a paragraph repeats the first, a section begins with a summary of the previous section, the conclusion repeats the abstract, or the body gives a definition a second time. Keep the best statement and delete the others. Abstracts, captions, and theorem statements repeat what they need, and this repetition is correct.
+- Repetition. The last sentence of a paragraph repeats the first, a section begins with a summary of the previous section, the conclusion repeats the abstract, or the body repeats a definition unnecessarily. Keep the best statement and delete the others. Abstracts, captions, and theorem statements repeat what they need, and a brief reminder is also helpful when a paper-specific term reappears many pages later in a heading, table, figure, or appendix.
 - Announcements and reminders. Examples are "in this section we discuss", "as mentioned above", and "it should be noted that". Begin with the content. A count that stands in for content, as in "five more follow", is an announcement too. A phrase that says which experiment or which part of the argument a paragraph is about is orientation and stays. A short outline of the paper is correct where the venue expects one.
 - Groups of three and pairs. The text has three adjectives or three parallel phrases although the content has one or two items, or a pair of words with the same meaning, such as "each and every". List the items that exist.
 - Several names for one thing. Choose one term and use it everywhere.
@@ -69,14 +70,10 @@ To correct a pattern, decide what the sentence was meant to tell the reader, and
 - Text about the text. The paper comments on how it was written, revised, or checked, describes what changed since an earlier draft, or addresses the authors, a referee, or a chat user.
 - Words that indicate project history. Examples are "historical", "updated", "now", "rerun", "fixed", "earlier version", "frozen", "ongoing", "so far", "snapshot", and "will be released". Check each one. Most of them belong to a description of the project, and the reader does not need it; write the paper as of its publication.
 
-### Tendencies of each model family
+### Overused general words
 
-Check all of the patterns above, whichever model wrote the draft. The observations below are from November 2026 and change with each model release. Use them only to decide where to look first.
-
-- Claude models tend to write dense text with long sentences and few paragraph breaks. They use figures of speech, statements of importance such as "this matters" and "worth noting", superlatives, and colons and semicolons where "because" or "but" is needed. They also describe their own corrections and revisions.
-- OpenAI models, including the models in Codex, tend to use corrective phrases such as "rather than" and "not simply", and qualifiers and negative statements such as "may", "not necessarily", and "does not establish". They use lists, tables, and bold text where prose is needed. They invent compound labels, and they state what will not be done or what stays unchanged.
-- Both families overuse a small set of general words, and the set changes with each release. If a general word occurs much more often in the draft than in papers from the target venue, replace most of its occurrences. Technical terms are repeated on purpose and stay.
+Check all of the patterns above, whichever model wrote the draft. Every model tends to overuse a small set of general words that changes with each release. If a general word occurs much more often in the draft than in papers from the target venue, replace most of its occurrences. Technical terms are repeated on purpose and stay.
 
 ### After the pass
 
-Read the edited passages again and look for the opposite problems: a series of very short sentences, missing transitions, lost information, a necessary condition that was removed, or a sentence that became dense because the edit kept every fact in fewer words. Restore what the reader needs.
+Compare the edited passages against the previous version and look for the opposite problems: a series of very short sentences, missing transitions, a removed condition, a dropped comparison or contrast that shows why a method or result matters, or a sentence that became dense because the edit kept every fact in fewer words. Restore what the reader needs.
