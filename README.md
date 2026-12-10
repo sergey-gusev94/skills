@@ -14,7 +14,7 @@ Nine related multi-agent skills:
 - **`literature/`** — Codex skill (`$lit`): discover literature with researchers and readers, or add identified sources directly in the invoking agent. Both paths use the deterministic `scripts/lit.py` tool for initialization, deduplication, ingest, validation, and generated indexes.
 - **`topic-research/`** — Codex skill (`$topic`): question-driven web research coordinated by a lead and researchers, with a derived scope, dated source evidence, optional subject profiles, synthesis, and deterministic initialization, deduplication, and validation.
 
-Skills for Claude Code and Codex with no command, loaded by the agent itself from their descriptions:
+Skills for Claude Code, Codex, and Antigravity with no command, loaded by the agent itself from their descriptions:
 
 - **`t3-council/`** — used whenever the user asks to use the council. In a T3 Code thread, Opus, Fable, Sol, Astra, and Neon advisers work on the same request independently; a Fable synthesizer treats their answers as evidence and returns one result to the invoking agent, which stays responsible for the task. It needs the `t3-code` MCP tools (`delegate_task`); model IDs are named once in the skill's Roles table. It is separate from the explicit `$council` and `/q` skills.
 - **`paper-writing/`** — the agent loads it from its description whenever it writes, edits, or reviews a scientific paper. `SKILL.md` covers the argument, agent-specific write-up mistakes, citations, and prose; `references/` holds the rules and revision patterns for prose and the conventions for mathematics and computational experiments.
@@ -38,7 +38,7 @@ Start a new Codex or Claude Code session after changing shared instructions.
 The repository is the source of truth; the tools discover these paths through symlinks. Before first installation, merge or back up an existing `~/.codex/AGENTS.md` because this command replaces that path with a symlink.
 
 ```sh
-mkdir -p ~/.codex/skills ~/.claude/skills ~/.claude/agents
+mkdir -p ~/.codex/skills ~/.claude/skills ~/.claude/agents ~/.gemini/config/skills
 
 ln -sfn ~/repo/skills/global/AGENTS.md ~/.codex/AGENTS.md
 
@@ -56,6 +56,9 @@ ln -sfn ~/repo/skills/hybrid-implement ~/.claude/skills/imp
 ln -sfn ~/repo/skills/t3-build ~/.claude/skills/t3-build
 ln -sfn ~/repo/skills/t3-council ~/.claude/skills/t3-council
 ln -sfn ~/repo/skills/paper-writing ~/.claude/skills/paper-writing
+
+ln -sfn ~/repo/skills/t3-council ~/.gemini/config/skills/t3-council
+ln -sfn ~/repo/skills/paper-writing ~/.gemini/config/skills/paper-writing
 
 ln -sfn ~/repo/skills/hybrid-council/agents/council-fable.md ~/.claude/agents/council-fable.md
 ln -sfn ~/repo/skills/hybrid-council/agents/council-opus.md ~/.claude/agents/council-opus.md
