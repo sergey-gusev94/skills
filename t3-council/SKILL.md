@@ -19,7 +19,7 @@ Start every role with `delegate_task`, `mode: async`, and a new `clientRequestId
 | Opus adviser | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
 | Fable adviser | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 | Sol adviser | `codex` | `gpt-6.2-sol` | `reasoningEffort: high` |
-| Astra adviser | `codex` | `gpt-6.2-astra` | `reasoningEffort: high` |
+| Astra adviser | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
 | Neon adviser | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Synthesizer | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 
