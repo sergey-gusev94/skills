@@ -1,6 +1,6 @@
 interface:
   display_name: "T3 Council"
-  short_description: "Opus, Fable, Sol, Astra, and Neon advisers with a Fable synthesis"
+  short_description: "Astra combines advice from Opus, Fable, Sol, Astra, and Neon"
 
 policy:
   allow_implicit_invocation: true

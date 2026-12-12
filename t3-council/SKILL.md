@@ -1,6 +1,6 @@
 ---
 name: t3-council
-description: Use whenever the user asks to use, ask, or consult the council, including when they write a similar-sounding word such as "counsel" or "console" instead (for example, "ask the console"). Read those words as "council" only when the user clearly means this group of advisers, not a terminal, a log console, legal counsel, or advice in general. Five advisers on different models (Opus, Fable, Sol, Astra, Neon) work on the same request, and a Fable synthesizer combines their answers into one result for you.
+description: Use whenever the user asks to use, ask, or consult the council, including when they write a similar-sounding word such as "counsel" or "console" instead (for example, "ask the console"). Read those words as "council" only when the user clearly means this group of advisers, not a terminal, a log console, legal counsel, or advice in general. Five advisers on different models (Opus, Fable, Sol, Astra, Neon) work on the same request. A separate Astra synthesizer combines their answers into one result for you.
 user-invocable: false
 ---
 
@@ -21,7 +21,7 @@ Start every role with `delegate_task`, `mode: async`, and a new `clientRequestId
 | Sol adviser | `codex` | `gpt-6.2-sol` | `reasoningEffort: high` |
 | Astra adviser | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
 | Neon adviser | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
-| Synthesizer | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
+| Synthesizer | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
 The council is read-only. Tell every adviser and the synthesizer not to change files, system state, or external services.
 
