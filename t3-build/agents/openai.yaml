@@ -1,0 +1,7 @@
+interface:
+  display_name: "T3 Build"
+  short_description: "Build with Astra leads and implementers in T3 Code"
+  default_prompt: "Use $t3-build to implement, review, and commit this task in T3 Code."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,24 +1,37 @@
 ---
 name: t3-build
-description: Complete a substantial file-based task in T3 Code through Opus-implemented commits, each reviewed by an Opus workflow, Sol- and Astra-led Codex reviews, and a Neon review, with independent parts built in parallel worktrees.
+description: Complete a substantial file-based task in T3 Code with Astra leads and implementers, parallel worktrees for independent parts, and independent Opus, Sol, Astra, and Neon reviews.
 disable-model-invocation: true
 ---
 
 # T3 Build
 
-Act as the lead. Own task interpretation, work selection, review judgments, and commits. The user's request defines the deliverable and scope. Invoking this skill authorizes local commits and merges within that scope, and the review workflows and part leads below; it does not authorize pushing or publishing.
+The user's request defines the deliverable and scope. Invoking this skill authorizes the leads, implementers, reviews, local commits, and merges described below. It does not authorize pushing or publishing.
 
-This skill requires a T3 Code thread with the `t3-code` orchestration tools and the Workflow tool. If either is unavailable, tell the user and stop.
+This skill requires a T3 Code thread with the `t3-code` orchestration tools. The Claude reviewer also needs the Workflow tool. If a required tool is unavailable, tell the user and stop.
+
+When the user invokes `$t3-build` in Codex or `/t3-build` in Claude Code or Antigravity, start the Astra build lead in the current checkout. Give it the user's request, relevant context, standing rules, and the absolute path of this file. Tell it to read this file and carry out the build, including delegation, reviews, commits, and merges. Wait for its report and relay it to the user.
+
+If you were assigned as build lead or part lead, proceed directly with your assigned scope. Own task interpretation, work selection, review judgments, and commits.
 
 ## Roles
 
-- **Implementer:** one native subagent, always with model `opus` and `effort` `high`. It is the only writer in its checkout and never commits. Prefer the simplest robust design that meets the brief: if a simpler solution fits within the brief's outcome and boundaries, build it directly and note what changed; if an increment or fix item hits structural friction (stacked guards, sprawling workarounds, disproportionate code) and a cleaner alternative would change the brief's design or scope (or no clean fix exists), do not force the patch through—leave the tree in a clean, runnable state (completing any independent clean items of a fix batch) and return to the lead with the concrete friction and simpler option(s); if the work is genuinely large with no simpler robust alternative, complete it and state briefly why. When it fails at an increment or fix batch, diagnose the failure yourself and give it, or a fresh implementer, a sharper brief.
-- **Opus review:** a Workflow whose agents use model `opus` and `effort` `high`. In milestone and final reviews, the agent given the entire target uses model `fable` instead. Apart from part leads, this is the only agent you start on `fable`.
-- **Codex reviews:** one `delegate_task` each with provider `codex` and `reasoningEffort` `high`: Sol uses model `gpt-6.2-sol`, Astra uses `gpt-6.3-astra`.
-- **Neon review:** one `delegate_task` with provider `antigravity`, model `gemini-4-neon`, and `thought_level` `xhigh`.
-- **Part lead:** one `delegate_task` with provider `claudeAgent`, model `claude-fable-5-2`, `effort` `high`, `role: implementation`, and `isolation: worktree`. It builds one parallel part as described under Parallel parts.
+All Astra roles use Codex model `gpt-6.3-astra` at high reasoning effort. Set model and effort explicitly on every agent. For `delegate_task`, put effort in `target.options`. Astra delegates use provider `codex` and `reasoningEffort: high`.
 
-Every agent you start uses high reasoning effort, except the Neon review, which uses extra high. Set the model and effort explicitly on every subagent and workflow agent you start: one started without a model inherits yours, and one started without an effort may run below high. Any agent that Roles does not cover uses `opus` with `effort` `high`.
+- **Build lead** — Start one Astra `delegate_task` with `role: implementation` and `isolation: shared`.
+- **Part lead** — Start one Astra `delegate_task` per independent part with `role: implementation` and `isolation: worktree`. Follow Parallel parts below.
+- **Implementer** — Each lead starts one native Astra subagent at a time with `spawn_agent`, `fork_turns: none`, and `reasoning_effort: high`. It is the only writer in its checkout and never commits. Include the implementation guidance below in its brief. If an increment or fix batch fails, diagnose the failure and give the same implementer or a fresh one a sharper brief.
+- **Opus review** — Delegate the Workflow to a Claude agent with provider `claudeAgent`, model `claude-opus-5-5`, and `effort: high`. Its Workflow agents use `opus` with `effort: high`. Only the whole-target reviewer in milestone and final reviews uses `fable` with `effort: high`.
+- **Codex reviews** — Delegate separate reviews to Sol (provider `codex`, model `gpt-6.2-sol`, `reasoningEffort: high`) and a fresh Astra reviewer.
+- **Neon review** — Delegate to provider `antigravity`, model `gemini-4-neon`, with `thought_level: xhigh`.
+
+Use the Opus model and effort for any agent outside these roles.
+
+## Implementation guidance
+
+Build the simplest robust solution within the brief's outcome and boundaries. If a simpler design fits, use it and explain what changed. If the work genuinely requires a large change, complete it and briefly explain why.
+
+If a fix would require stacked guards, sprawling workarounds, or disproportionate code and a cleaner solution would change the brief's design or scope, return to the lead with the specific problem and simpler options. Do the same if no clean fix exists. Complete any independent fixes in the batch and leave the tree clean and runnable.
 
 ## Approach
 
@@ -31,7 +44,7 @@ Do not commit workflow planning documents to the repository. For multi-part or m
 ## Work loop
 
 1. Choose the next coherent increment. Make it small enough to review as one commit and substantial enough to justify a review round. Determine its intended outcome, implementation approach, and validation.
-2. Have the implementer build it and run that validation in the foreground with a timeout (never ending a turn waiting on a background monitor). Give it the necessary context and boundaries, and verify that worktrees or review copies import and test the intended checkout. Continue the same implementer with `SendMessage` while its context stays useful; start a fresh one when its context grows large or the work shifts substantially. Keep only one writer active in a checkout at a time.
+2. Have the implementer build it and run that validation in the foreground with a timeout (never ending a turn waiting on a background monitor). Give it the necessary context and boundaries, and verify that worktrees or review copies import and test the intended checkout. Use `followup_task` to continue with the same implementer while its context stays useful. Start a fresh one when its context grows large or the work shifts substantially. Keep only one writer active in a checkout at a time.
 3. Run the review process below on the resulting changes.
 4. After accepted findings are resolved and required validation passes, commit the reviewed task changes, preserving unrelated work. Create no empty commits.
 5. Reassess progress. Choose the next increment, start a wave of parallel parts, review a completed milestone, or begin final review.
@@ -54,14 +67,14 @@ All reviewers must stay read-only and verify that any frozen copy they test impo
 
 Match review weight to the target:
 
-- **Full four-way review** (core or risky code, public contracts, numerical or durability mechanisms, and wave, milestone, or final reviews): start these four reviews in parallel:
-  1. **Opus workflow.** Write a review Workflow suited to this target. Choose its review dimensions and number of agents in proportion to the change's size and risk (for diffs under about 300 changed lines, use two reviewers and a verifier), give at least one agent the entire target, and have findings verified before the workflow returns them. Set every agent's `model` and `effort` as Roles specifies. You may rerun an earlier review workflow's `scriptPath` with new `args` when it fits.
-  2. **Sol and Astra.** Delegate one review to each with `mode: async`, `role: review`, and a new `clientRequestId` per reviewer for each round. For diffs under about 300 changed lines, tell each to review the target directly without subagent fan-out; for larger or riskier targets, tell each to plan its own review, start fresh, independent subagents on its own model at high reasoning effort in proportion to size and risk, give at least one of them the entire target, then verify their findings against the actual work and return only those it judges correct and worth fixing.
-  3. **Neon.** Delegate one review with `mode: async`, `role: review`, and a new `clientRequestId` for each round. Tell it to review the entire target itself as a single reviewer without starting subagents, verify its findings against the actual work, and return only those it judges correct and worth fixing.
+- **Full four-way review** (core or risky code, public contracts, numerical or durability mechanisms, and wave, milestone, or final reviews): start four parallel reviews. Use a fresh `delegate_task` with `mode: async`, `role: review`, and a new `clientRequestId` for each reviewer in each round.
+  1. **Opus workflow.** Tell the Claude reviewer to run a Workflow with the models and efforts in Roles. Have it choose review dimensions and agent count in proportion to size and risk (two reviewers and a verifier for diffs under about 300 changed lines), give at least one agent the entire target, and verify findings before returning them. It may reuse an earlier workflow's `scriptPath` with new `args` when it fits.
+  2. **Sol and Astra.** For diffs under about 300 changed lines, tell each to review the target directly without subagent fan-out; for larger or riskier targets, tell each to plan its own review, start fresh, independent subagents on its own model at high reasoning effort in proportion to size and risk, give at least one of them the entire target, then verify their findings against the actual work and return only those it judges correct and worth fixing.
+  3. **Neon.** Tell it to review the entire target itself as a single reviewer without starting subagents, verify its findings against the actual work, and return only those it judges correct and worth fixing.
 - **Targeted delta review** (localized fix batches, code or behavioral merge-conflict resolutions, and non-trivial post-review commits—too behavioral for lead-only inspection, too narrow for a full four-way round): run one or two independent reviewers on the fix diff only. Reopen a full four-way round only if the fix alters a shared invariant or leaves broad uncertainty.
 - **Documents, data, and disposable probes:** run one full round focused on factual accuracy, calculations, and decisions. Run a second round only for accepted factual errors or contradictions, never for wording polish; verify wording edits yourself by inspection.
 
-Completion of the workflow and delegated tasks notifies you; inspect the target yourself while waiting. Wait for all reviews in the round before adjudicating. Handle failures by cause:
+Inspect the target yourself while waiting for review completion notifications. Wait for all reviews in the round before adjudicating. Handle failures by cause:
 
 - **Transient error or content filter:** rerun the failed review once; if it fails again, continue and report the missing review as incomplete verification.
 - **Provider or model usage/quota limit:** retry at most once if ambiguous; if it persists, stop cleanly. Do not drop the provider or substitute another model, commit nothing unreviewed, update external state notes (`STATE.md`), and report the exact state to the user so the build can resume cleanly after reset.
