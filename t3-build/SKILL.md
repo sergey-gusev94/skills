@@ -6,21 +6,21 @@ disable-model-invocation: true
 
 # T3 Build
 
-The user's request defines the deliverable and scope. Invoking `$t3-build` in Codex or `/t3-build` in Claude Code or Antigravity authorizes the agents, reviews, local commits and local merges below.
+Invoking `$t3-build` in Codex or `/t3-build` in Claude Code or Antigravity authorizes **all actions needed to complete the requested build**, from planning and delegation through implementation, reviews, testing, commits, pushes, PRs, merges and final verification. **Proceed autonomously without asking the user any further questions or seeking additional approval.** Respect the user's scope and explicit overrides, including local-only work or stopping at PRs.
 
-For GitHub implementation tasks, push task branches to the same repository and open or update PRs. Invocation authorizes these actions unless the user directs otherwise. **Only the top-level coordinator may merge a PR.** The user or standing project instructions must authorize merging into the specific target. Naming a branch alone grants no merge authority. Direct pushes to shared branches, force pushes, releases and deployments require separate authorization.
+For GitHub implementation tasks, push task branches to the same repository and open or update PRs. The top-level coordinator merges the build's verified PRs into the intended integration branch by default.
 
-For local-only work or repositories without GitHub, use local branches in place of PRs and omit GitHub operations. Keep the same review and local testing rules. The coordinator may merge locally once required pre-merge checks pass. If those checks are unavailable, preserve the branch and report what remains unverified.
+For local-only work or repositories without GitHub, use local branches in place of PRs and omit GitHub operations. Keep the same review and local testing rules. The coordinator merges locally once required pre-merge checks pass. If those checks are unavailable, preserve the branch and report what remains unverified.
 
 ## Coordination
 
-The invoking T3 thread coordinates delivery. Establish the requested outcomes, intended integration branch (which may differ from the default), applicable checks and merge authority. Inspect the starting commits and local edits even for a single PR. Reuse an assigned PR at its current head. Start new branches from the intended base. Preserve unrelated work and exclude it from publication.
+The invoking T3 thread coordinates delivery. Establish the requested outcomes and applicable checks. Use the user's named target. Otherwise infer the integration branch from the assigned PR's base, the current work and project conventions. Use the repository default only when nothing else identifies the target. Inspect the starting commits and local edits, reuse an assigned PR at its current head and exclude unrelated work from publication.
 
-The coordinator starts one Astra build lead in the current checkout. Give every lead the user's request, relevant context, coordinator thread ID and absolute path of this file to read. In every delegation, name the roles the child may start and pass on applicable instructions, including local overrides, permissions and testing limits.
+The coordinator starts one Astra build lead in the current checkout. Give every lead the user's request, relevant context, coordinator thread ID and absolute path of this file to read. In every delegation, name the roles the child may start and pass on the autonomous build instructions, integration target, user overrides and testing limits.
 
-Assigned leads proceed directly with their scope. The build lead owns technical decisions, decomposition, milestones and cross-PR review. Each PR owner directs implementation, judges findings and handles fixes. Ask the user only when available evidence cannot settle a material scope decision or additional authorization is needed. Continue independent work meanwhile.
+Assigned leads proceed directly with their scope. The build lead owns technical decisions, decomposition, milestones and cross-PR review. Each PR owner directs implementation, judges findings and handles fixes. Resolve ambiguities from the request, project and available evidence. Choose the best in-scope approach, revise it as evidence changes and report material assumptions at completion. Resolve blockers autonomously wherever possible and keep independent work moving.
 
-Relay changed instructions promptly to affected agents. For long builds, keep a short current summary outside the repository. Track scope, permissions, remaining outcomes, owners, branches and PRs, reviewed revisions, pending checks and next actions. Replace superseded guidance. On resumption, reconcile the summary with live worktrees, PRs and active owners before assigning work. Keep detailed evidence separately.
+Relay changed instructions promptly to affected agents. For long builds, keep a short current summary outside the repository. Track scope, target, remaining outcomes, owners, branches and PRs, reviewed revisions, pending checks and next actions. Replace superseded guidance. On resumption, reconcile the summary with live worktrees, PRs and active owners before assigning work. Keep detailed evidence separately.
 
 ## Roles
 
@@ -50,7 +50,7 @@ Give each independently mergeable outcome one lead, one branch, one worktree and
 
 Unless the user directs otherwise, keep **local checks small and focused across all agents and commands**. Reuse results for the same revision and reproduce disputed findings independently. Run local checks in the foreground with timeouts and verify they load the intended code.
 
-Use the repository's GitHub Actions workflows for full suites, expensive builds, audits, benchmarks and campaigns. Before submitting, check which workflows the PR or merge will trigger for the target branch and changed paths, and which outcomes they enforce. If a required check cannot run, investigate the CI route, report the gap and continue independent work. Missing CI does not authorize broad local testing.
+Use the repository's GitHub Actions workflows for full suites, expensive builds, audits, benchmarks and campaigns. Before submitting, check which workflows the PR or merge will trigger for the target branch and changed paths, and which outcomes they enforce. If a required check cannot run, investigate the CI route, keep local checks focused, report the gap and continue independent work.
 
 1. Define the outcome and how to verify it. Investigate difficult design choices early, using a focused design review or council when useful. Have the implementer build the simplest robust solution, add tests for changed behavior and run focused checks. If the brief forces a fragile workaround, return the problem and simpler options to the lead.
 2. Commit coherent changes locally. Check the full diff against the intended base. Once focused checks pass and the change is reviewable, open or update its PR. Use a draft if required CI is blocked or a concrete decision needs early CI evidence. Start independent review on that revision without waiting for CI.
@@ -83,9 +83,9 @@ On PR creation or takeover, send the coordinator the URL, base, head SHA, review
 
 The coordinator links each PR on receipt and routes fixes to the existing owner in its worktree. Resume interrupted work on the same branch with one writer. When waiting on checks or reviews, use `watch_pull_request` and follow T3's wake instructions. Check readiness on each wake and unwatch before handing back to the user.
 
-1. Prioritize PRs that unlock other work. Before declaring a PR ready or merging, confirm the target and reviewed head are current, accepted defects are resolved, required reviews are complete and applicable pre-merge checks passed. If the base moved, refresh the branch and checks only where conflicts, behavioral impact or repository rules require it. Review any resulting changes.
-2. Merge authorized PRs as they become ready, one at a time using the expected head SHA. Avoid auto-merge settings that also accept later pushes. Confirm the reviewed revision merged into the intended target before treating it as integrated. Have the build lead refresh the shared base and start newly unblocked parts. Remove only merged task worktrees and branches with no outstanding work.
-3. Without merge authority, hand off ready PRs. If integration blocks remaining outcomes, promptly request the specific merge or permission needed and continue independent work. Report any outstanding combined verification.
+1. Prioritize PRs that unlock other work. Before declaring a PR ready or merging, verify the target and reviewed head against the live PR. Ensure accepted defects are resolved, required reviews are complete and applicable pre-merge checks passed. If the base moved, refresh the branch and checks only where conflicts, behavioral impact or repository rules require it. Review any resulting changes.
+2. If the user requested PR-only work, hand back ready PRs and report outstanding integration checks. Otherwise merge ready PRs as they finish, one at a time using the expected head SHA. Avoid auto-merge settings that also accept later pushes.
+3. Verify the reviewed revision merged into the intended target before treating it as integrated. Have the build lead refresh the shared base and start newly unblocked parts. Remove only merged task worktrees and branches with no outstanding work.
 4. Run combined checks as often as the project requires and verify the final integrated revision. Preserve any required per-change evidence. If integration fails, pause unrelated merges into that target and restore passing checks through a reviewed correction.
 
 ## Completion

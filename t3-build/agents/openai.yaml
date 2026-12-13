@@ -1,7 +1,7 @@
 interface:
   display_name: "T3 Build"
   short_description: "Build and review parallel PRs in T3 Code with GitHub Actions"
-  default_prompt: "Use $t3-build to implement, review and verify this task in T3 Code. For GitHub work, open or update PRs and run independent changes in parallel."
+  default_prompt: "Use $t3-build to implement, review and verify this task in T3 Code. For GitHub work, run independent PRs in parallel and merge them into the intended branch once verified."
 
 policy:
   allow_implicit_invocation: false
