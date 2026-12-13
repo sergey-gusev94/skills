@@ -1,7 +1,7 @@
 interface:
   display_name: "T3 Build"
-  short_description: "Build with Astra leads and implementers in T3 Code"
-  default_prompt: "Use $t3-build to implement, review, and commit this task in T3 Code."
+  short_description: "Build and review parallel PRs in T3 Code with GitHub Actions"
+  default_prompt: "Use $t3-build to implement and review this task in T3 Code, push independent changes as parallel PRs, and verify them with GitHub Actions."
 
 policy:
   allow_implicit_invocation: false
