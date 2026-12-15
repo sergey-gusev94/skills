@@ -41,7 +41,7 @@ Use the Opus model and effort for agents outside these roles.
 
 Before dividing the work, identify the requested behavior, supported uses and guarantees that must be preserved. Give each shared rule or piece of mutable state a clear owner. If several parts would independently decide the same question, settle that responsibility first.
 
-Give each independently mergeable outcome one lead, one branch, one worktree and one PR. Keep coupled changes, callers, tests and documentation together across as many commits as useful. The build lead can own a single PR. If parallel work is likely, keep the shared checkout on the integration base and assign each PR to a part lead from the start.
+Give each independently mergeable outcome one lead, one branch, one worktree and one PR. Keep coupled changes, callers, tests and documentation together. When review uncovers a separate outcome, give it its own PR if the task requires it. Record unrelated improvements for later. The build lead can own a single PR. If parallel work is likely, keep the shared checkout on the integration base and assign each PR to a part lead from the start.
 
 - Give each part lead its outcome, boundaries, dependencies, concurrent owners and target branch. Assign shared interfaces and files such as lockfiles, registries and fixtures to one owner. Sequence conflicting edits.
 - T3 worktrees start at the delegating checkout's commit. Verify prerequisites and exclude unrelated commits. For PRs, compare against the intended remote base. Uncommitted edits and ignored dependencies do not carry over.
@@ -86,13 +86,15 @@ Use fresh `delegate_task` calls with `mode: async` and `role: review` for each r
 
 **PR owners** independently verify claims across reviews and group findings by cause. For uncertain reachability or impact, use the smallest decisive check. Keep rare or constructed cases that disprove a required guarantee within its domain. Reject speculative hardening. Record unrelated pre-existing issues, permitted limitations and optional improvements separately. Choose a coherent remedy for related defects and regressions at the owning module or input boundary. Give the implementer the objective and design decision. Never waive a requested outcome.
 
-### When to reconsider the design
+### When to reconsider the design or PR scope
 
-Pause the affected work when defects cluster, fixes introduce regressions or exceptions accumulate. Ask what you would build now given the original task and the new evidence. Reconsider the PR boundaries if the same cause appears in several parts.
+At first review and before each batch of fixes, compare the full diff with the PR's original outcome. Pause the affected work if scope or complexity has grown disproportionately or successive reviews keep expanding the change. Do the same when defects cluster, fixes introduce regressions or exceptions accumulate. A large, cohesive change can stay together. If several PRs address the same cause, reconsider their boundaries together.
 
 **After two rounds of structural defects in the same mechanism, the responsible lead must obtain an independent design proposal before further implementation.** Do this earlier when a consequential design choice remains unsettled. Give a fresh designer (`delegate_task`, `role: design`) the task, constraints and representative failures. For the initial proposal, direct the designer to inspect only the pinned baseline (e.g. with `git show`) and supplied evidence. Withhold the current patch and suggested fixes until then. Seek additional independent alternatives when useful.
 
-Compare the current approach and alternatives against the same requirements, failures and valid cases. Choose whether to continue, simplify, replace, remove or split the work. Explain which failures the choice prevents, what complexity it removes or retains and why. If the same cause survives a redesign, the build lead must revisit scope and ownership across affected PRs before another patch. Never dismiss a real defect because of the round count.
+Ask what you would build now given the original task and the new evidence. Compare the current approach and alternatives against the same requirements, failures and valid cases. Choose whether to continue, simplify, replace, remove or split the work. Explain which failures the choice prevents, what complexity it removes or retains and why.
+
+If accumulated patches stand in the way of a simpler design, prefer rebuilding from the intended base and required prerequisites in one or more focused replacement PRs. Carry forward the original requirements, reproducers, useful tests and unresolved findings. Run fresh reviews and checks on the replacements. Assess their combined scope against the original task. If the same cause survives a redesign or a replacement grows disproportionately again, the build lead must revisit scope and ownership before another patch or restart. Never dismiss a real defect because of the round count.
 
 ### Review failures
 
@@ -102,7 +104,9 @@ Retry a transient review error or content filter once. If it recurs, report the 
 
 On PR creation or takeover, send the coordinator the URL, base, head SHA, review status, checks and outstanding work. Report new pushes and review decisions. Use `t3_thread_send` in `auto` mode directly to the coordinator for mid-task handoffs. When only CI remains, return with its pending status. Delegated leads never watch or merge PRs.
 
-The coordinator links each PR on receipt and routes fixes to the existing owner in its worktree. Resume interrupted work on the same branch with one writer. When waiting on checks or reviews, use `watch_pull_request` and follow T3's wake instructions. Check readiness on each wake and unwatch before handing back to the user.
+The coordinator links each PR on receipt and routes fixes to the existing owner in its worktree. Resume interrupted work on the same branch with one writer unless the build lead has chosen to replace it. When waiting on checks or reviews, use `watch_pull_request` and follow T3's wake instructions. Check readiness on each wake and unwatch before handing back to the user.
+
+When the build lead replaces a PR, stop updating it and exclude it from integration. Once the replacements are open, the coordinator links them to the original, accounts for every required outcome and redirects dependent work. The coordinator then unwatches the original and closes it as superseded, recording the reason and preserving the branch and review history. Leave pre-existing PRs open unless the user explicitly authorized their closure.
 
 1. Prioritize PRs that unlock other work. Before declaring a PR ready or merging, verify the target and reviewed head against the live PR. Ensure accepted defects are resolved, required reviews are complete and applicable pre-merge checks passed. If the base moved, refresh the branch and checks only where conflicts, behavioral impact or repository rules require it. Review any resulting changes.
 2. If the user requested PR-only work, hand back ready PRs and report outstanding integration checks. Otherwise merge ready PRs as they finish, one at a time using the expected head SHA. Avoid auto-merge settings that also accept later pushes.
