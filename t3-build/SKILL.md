@@ -24,16 +24,17 @@ Relay changed instructions promptly to affected agents. For long builds, maintai
 
 ## Roles
 
-Use the T3 Code orchestration tools. If a required tool is unavailable, report it and stop. Set each agent's model and effort explicitly. All Astra roles use `gpt-6.3-astra` at high reasoning effort. For `delegate_task`, put options in `target.options` and use a fresh `clientRequestId`. Astra delegates use provider `codex` and `reasoningEffort: high`.
+Use the T3 Code orchestration tools. If a required tool is unavailable, report it and stop. Set each agent's model and effort explicitly. All Astra roles use `gpt-6.3-astra`. For `delegate_task`, put options in `target.options` and use a fresh `clientRequestId`. Astra delegates use provider `codex`.
 
-- **Build lead** — Start with `delegate_task`, `role: implementation`, `isolation: shared`.
-- **Part leads** — The build lead starts one Astra `delegate_task` per independent part with `role: implementation`, `isolation: worktree` and `mode: async`. Part leads stay in their assigned worktree and do not start other part leads.
+- **Build lead** — Start one Astra `delegate_task` with `reasoningEffort: xhigh`, `role: implementation` and `isolation: shared`.
+- **Part leads** — The build lead starts one Astra `delegate_task` per independent part with `reasoningEffort: xhigh`, `role: implementation`, `isolation: worktree` and `mode: async`. Part leads stay in their assigned worktree and do not start other part leads.
 - **Implementer** — Each lead uses one native Astra implementer at a time in its checkout with `spawn_agent`, `fork_turns: none` and `reasoning_effort: high`. The implementer is the sole file writer. Its lead owns commits and pushes. Use `followup_task` while context remains useful. Start fresh when the work shifts substantially.
 - **Opus review** — Use provider `claudeAgent`, model `claude-opus-5-5`, `effort: high`. Claude subagents use `opus` at high effort except for the Fable role below.
-- **Codex reviews** — Delegate separately to Sol (provider `codex`, model `gpt-6.2-sol`, `reasoningEffort: high`) and a fresh Astra reviewer.
+- **Codex reviews** — Delegate separately to Sol (provider `codex`, model `gpt-6.2-sol`) and a fresh Astra reviewer. Use `reasoningEffort: high` for both.
 - **Neon review** — Use provider `antigravity`, model `gemini-4-neon`, `thought_level: xhigh`.
+- **Independent designer** — Start a fresh Astra `delegate_task` with `role: design` and `reasoningEffort: xhigh`.
 
-Use the Opus model and effort for agents outside these roles.
+Use Astra at high reasoning effort for agents outside these roles.
 
 ## Parallel development
 
