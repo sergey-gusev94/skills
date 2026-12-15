@@ -18,18 +18,18 @@ The invoking T3 thread coordinates delivery. Establish the requested outcomes an
 
 The coordinator starts one Astra build lead in the current checkout. Give every lead the user's request, relevant context, coordinator thread ID and absolute path of this file to read. In every delegation, name the roles the child may start and pass on the autonomous build instructions, integration target, user overrides and testing limits.
 
-Assigned leads proceed directly with their scope. The build lead owns technical decisions, decomposition, milestones and cross-PR review. Each PR owner directs implementation, judges findings and handles fixes. Resolve ambiguities from the request, project and available evidence. Choose the best in-scope approach, revise it as evidence changes and report material assumptions at completion. Resolve blockers autonomously wherever possible and keep independent work moving.
+Assigned leads proceed directly within their scope. Each PR owner directs implementation and decides how to resolve findings for that PR. The build lead owns decomposition, milestones, cross-PR review and decisions that span PRs. Resolve ambiguities from the request, project and available evidence. Revise decisions as evidence changes and report material assumptions at completion. Resolve blockers autonomously wherever possible and keep independent work moving.
 
-Relay changed instructions promptly to affected agents. For long builds, keep a short current summary outside the repository. Track scope, target, remaining outcomes, owners, branches and PRs, reviewed revisions, pending checks and next actions. Replace superseded guidance. On resumption, reconcile the summary with live worktrees, PRs and active owners before assigning work. Keep detailed evidence separately.
+Relay changed instructions promptly to affected agents. For long builds, maintain one short handoff outside the repository. Track current scope, target, remaining outcomes, owners, branches and PRs, reviewed revisions, pending checks and next actions. Replace superseded entries and link to detailed evidence separately. On resumption, reconcile the handoff with live worktrees, PRs and active owners before assigning work.
 
 ## Roles
 
-Use the T3 Code orchestration tools. The Claude reviewer also needs Workflow. If a required tool is unavailable, report it and stop. Set each agent's model and effort explicitly. All Astra roles use `gpt-6.3-astra` at high reasoning effort. For `delegate_task`, put options in `target.options` and use a fresh `clientRequestId`. Astra delegates use provider `codex` and `reasoningEffort: high`.
+Use the T3 Code orchestration tools. If a required tool is unavailable, report it and stop. Set each agent's model and effort explicitly. All Astra roles use `gpt-6.3-astra` at high reasoning effort. For `delegate_task`, put options in `target.options` and use a fresh `clientRequestId`. Astra delegates use provider `codex` and `reasoningEffort: high`.
 
 - **Build lead** — Start with `delegate_task`, `role: implementation`, `isolation: shared`.
 - **Part leads** — The build lead starts one Astra `delegate_task` per independent part with `role: implementation`, `isolation: worktree` and `mode: async`. Part leads stay in their assigned worktree and do not start other part leads.
 - **Implementer** — Each lead uses one native Astra implementer at a time in its checkout with `spawn_agent`, `fork_turns: none` and `reasoning_effort: high`. The implementer is the sole file writer. Its lead owns commits and pushes. Use `followup_task` while context remains useful. Start fresh when the work shifts substantially.
-- **Opus review** — Delegate a Workflow to provider `claudeAgent`, model `claude-opus-5-5`, `effort: high`. Workflow agents use `opus` with `effort: high`. Only the whole-target reviewer in milestone and final reviews uses `fable` with `effort: high`.
+- **Opus review** — Use provider `claudeAgent`, model `claude-opus-5-5`, `effort: high`. Claude subagents use `opus` at high effort except for the Fable role below.
 - **Codex reviews** — Delegate separately to Sol (provider `codex`, model `gpt-6.2-sol`, `reasoningEffort: high`) and a fresh Astra reviewer.
 - **Neon review** — Use provider `antigravity`, model `gemini-4-neon`, `thought_level: xhigh`.
 
@@ -38,6 +38,8 @@ Use the Opus model and effort for agents outside these roles.
 ## Parallel development
 
 **Keep independent PRs moving concurrently.** Establish shared prerequisites early when they unlock parallel work. As capacity opens or dependencies clear, start the next ready part without waiting for unrelated PRs.
+
+Before dividing the work, identify the requested behavior, supported uses and guarantees that must be preserved. Give each shared rule or piece of mutable state a clear owner. If several parts would independently decide the same question, settle that responsibility first.
 
 Give each independently mergeable outcome one lead, one branch, one worktree and one PR. Keep coupled changes, callers, tests and documentation together across as many commits as useful. The build lead can own a single PR. If parallel work is likely, keep the shared checkout on the integration base and assign each PR to a part lead from the start.
 
@@ -48,32 +50,51 @@ Give each independently mergeable outcome one lead, one branch, one worktree and
 
 ## Implementation and CI
 
+Keep related behavior together behind small interfaces. Share a rule when its callers must agree and change together. Similar code alone does not justify an abstraction. Add layers, options and fallbacks only for a demonstrated need.
+
 Unless the user directs otherwise, keep **local checks small and focused across all agents and commands**. Reuse results for the same revision and reproduce disputed findings independently. Run local checks in the foreground with timeouts and verify they load the intended code.
 
 Use the repository's GitHub Actions workflows for full suites, expensive builds, audits, benchmarks and campaigns. Before submitting, check which workflows the PR or merge will trigger for the target branch and changed paths, and which outcomes they enforce. If a required check cannot run, investigate the CI route, keep local checks focused, report the gap and continue independent work.
 
 1. Define the outcome and how to verify it. Investigate difficult design choices early, using a focused design review or council when useful. Have the implementer build the simplest robust solution, add tests for changed behavior and run focused checks. If the brief forces a fragile workaround, return the problem and simpler options to the lead.
 2. Commit coherent changes locally. Check the full diff against the intended base. Once focused checks pass and the change is reviewable, open or update its PR. Use a draft if required CI is blocked or a concrete decision needs early CI evidence. Start independent review on that revision without waiting for CI.
-3. Batch fixes from review and CI, then recheck affected behavior. If a push or merge would cancel a run whose results are still needed, let it finish. Reuse automatic runs and avoid empty commits and duplicate dispatches.
+3. Batch related fixes from review and CI, then recheck affected behavior. For a fix intended to cover a class of failures, check a different case governed by the same rule and a case that should remain unaffected. Keep tests that provide distinct confidence. If a push or merge would cancel a run whose results are still needed, let it finish. Reuse automatic runs and avoid empty commits and duplicate dispatches.
 4. Diagnose failures before rerunning anything. For a likely transient failure, retry only the affected jobs once. For reproducible failures, fix the cause before another run.
 
 ## Independent review
 
 Review each PR as a whole. For integration, focus on changed interactions, shared contracts and conflict resolutions. At milestones, assess the cumulative design, results and omissions against the original request. Combine overlapping reviews when the same revision and scope are already covered.
 
-Give reviewers the task, intended outcomes, exact baseline and candidate commits, relevant artifacts and changes since the last review. Keep initial assessments independent. In later rounds, explain previously rejected classes of findings and invite new evidence. Reviewers and their agents inspect commits read-only and run reproductions in isolated copies of the pinned revision, with writes confined to scratch. Repeat affected checks if a copy changes. Pause affected work and report unexplained changes to a live checkout.
+Give reviewers the task, intended outcomes, exact baseline and candidate commits, relevant artifacts and changes since the last review. Keep initial assessments independent. In later rounds, focus on contract violations and regressions. Explain previously rejected classes of findings and reopen them only with new evidence. Reviewers and their agents inspect commits read-only and run reproductions in isolated copies of the pinned revision, with writes confined to scratch. Repeat affected checks if a copy changes. Pause affected work and report unexplained changes to a live checkout.
 
-Use fresh `delegate_task` calls with `mode: async` and `role: review` for each round. Inspect the candidate yourself while waiting. Judge the findings once each reviewer has returned or exhausted its retry.
+Use fresh `delegate_task` calls with `mode: async` and `role: review` for each round. Pass the instructions for reviewers below to every reviewer, including native subagents and Workflow participants. Inspect the candidate yourself while waiting. Judge the findings once each reviewer has returned or exhausted its retry.
 
-- **Full review** for core or risky code, public contracts, numerical or durability mechanisms, major milestones and the final result. Run Opus, Sol, Astra and Neon in parallel. The Claude Workflow covers the whole target and verifies findings using the models in Roles. For small diffs (roughly under 300 changed lines), use two reviewers and a verifier in the Workflow, and have Sol and Astra review directly. For larger or riskier targets, Sol and Astra may each use fresh independent reviewers on their own model at high effort, with at least one covering the whole target. Each lead verifies findings. Neon always reviews the whole target alone.
+- **Full review** for core or risky code, public contracts, numerical or durability mechanisms. Run Opus, Sol, Astra and Neon in parallel. Opus, Sol and Astra review directly by default. For broad or risky changes, each may use fresh, independent native subagents on its own model at high effort for distinct questions. Each review lead ensures someone assesses the whole target, including the design across modules. Neon always reviews it alone.
+- **Milestone and final reviews** use the same four reviewers in parallel. Only at these stages must the Opus lead run a Claude Workflow, with `fable` at `effort: high` covering the whole target and `opus` at `effort: high` verifying findings.
 - **Targeted review** for narrow changes, interactions and conflict resolutions. For each localized behavioral fix, even in previously reviewed core code, have one or two independent reviewers check the diff and its effects. Reopen full review when the design or a shared invariant changes, or material uncertainty remains. Inspect mechanical changes directly.
 - **Documents, data and disposable probes** get one full factual review of evidence, calculations and decisions. Recheck accepted factual errors or contradictions. Inspect wording edits directly.
 
-Require findings to give a location, evidence, a realistic trigger for a supported caller or environment, impact, whether the issue predates the baseline and a root-cause remedy. Separate defects from advice and identify unnecessary code, guards or tests.
+### Instructions for every reviewer
 
-Verify claims independently, combine duplicates and reject speculative hardening. Keep counterexamples that disprove a promised invariant or reflect a supported path. Fix defects at the root cause in the owning module or at the input boundary. Record pre-existing issues outside scope and demonstrated limitations consistent with the contract. Never waive a requested outcome. In later rounds, focus on contract violations and regressions.
+1. **Establish findings independently.** Check behavior and design within your scope, even when tests pass. Where could callers disagree about one rule? Which responsibilities are misplaced? What code, guards or tests could be removed? Explain the practical consequence of a design concern. Keep preferences advisory. A clean review is a valid outcome.
+2. **Diagnose before proposing fixes.** For each defect, give the location, evidence, impact, a realistic trigger or explicit guarantee violated, and whether it predates the baseline. Distinguish observations from predictions. Group symptoms by cause. Trace them to the earliest mistaken assumption or decision you can substantiate. Identify the owning module and other affected paths. State what remains uncertain.
+3. **Consider remedies separately.** Suggest a simpler way to prevent the failure class when you see one. Consider removing an invalid state, preserving information callers need or enforcing a rule once at its owner. Keep local mistakes local. Report a well-supported defect even if you have no solution.
 
-When defects cluster, fixes introduce regressions or guards accumulate, stop patching and compare simpler designs against the reproducers. **If two rounds expose structural defects in the same mechanism, the responsible lead, including the build lead, must get an independent design assessment before resuming implementation of that mechanism.** Reassess PR scope and simplicity. Never dismiss a real defect because of the round count.
+### Review decisions
+
+**Review leads** independently verify their agents' findings against the work. Try to disprove consequential claims, combine duplicates and look for shared causes across reports. Evaluate proposed remedies together and offer a better alternative where useful. Report credible disagreements and gaps in coverage. Bring in a separate verifier if an important dispute needs independent expertise.
+
+**PR owners** independently verify claims across reviews and group findings by cause. For uncertain reachability or impact, use the smallest decisive check. Keep rare or constructed cases that disprove a required guarantee within its domain. Reject speculative hardening. Record unrelated pre-existing issues, permitted limitations and optional improvements separately. Choose a coherent remedy for related defects and regressions at the owning module or input boundary. Give the implementer the objective and design decision. Never waive a requested outcome.
+
+### When to reconsider the design
+
+Pause the affected work when defects cluster, fixes introduce regressions or exceptions accumulate. Ask what you would build now given the original task and the new evidence. Reconsider the PR boundaries if the same cause appears in several parts.
+
+**After two rounds of structural defects in the same mechanism, the responsible lead must obtain an independent design proposal before further implementation.** Do this earlier when a consequential design choice remains unsettled. Give a fresh designer (`delegate_task`, `role: design`) the task, constraints and representative failures. For the initial proposal, direct the designer to inspect only the pinned baseline (e.g. with `git show`) and supplied evidence. Withhold the current patch and suggested fixes until then. Seek additional independent alternatives when useful.
+
+Compare the current approach and alternatives against the same requirements, failures and valid cases. Choose whether to continue, simplify, replace, remove or split the work. Explain which failures the choice prevents, what complexity it removes or retains and why. If the same cause survives a redesign, the build lead must revisit scope and ownership across affected PRs before another patch. Never dismiss a real defect because of the round count.
+
+### Review failures
 
 Retry a transient review error or content filter once. If it recurs, report the missing review and revision to the coordinator. Keep that candidate blocked and continue independent work. For a provider or model quota limit, retry once only if ambiguous. If confirmed, stop the build cleanly, preserve resumable state and report the blocker. Do not substitute providers.
 
