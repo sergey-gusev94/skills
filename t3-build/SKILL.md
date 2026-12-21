@@ -29,7 +29,7 @@ Use the T3 Code orchestration tools. If a required tool is unavailable, report i
 - **Build lead** — Start one Astra `delegate_task` with `reasoningEffort: xhigh`, `role: implementation` and `isolation: shared`.
 - **Part leads** — The build lead starts one Astra `delegate_task` per independent part with `reasoningEffort: xhigh`, `role: implementation`, `isolation: worktree` and `mode: async`. Part leads stay in their assigned worktree and do not start other part leads.
 - **Implementer** — Each lead uses one native Astra implementer at a time in its checkout with `spawn_agent`, `fork_turns: none` and `reasoning_effort: high`. The implementer is the sole file writer. Its lead owns commits and pushes. Use `followup_task` while context remains useful. Start fresh when the work shifts substantially.
-- **Opus review** — Use provider `claudeAgent`, model `claude-opus-5-5`, `effort: high`. Claude subagents use `opus` at high effort except for the Fable role below.
+- **Opus review** — Use provider `claudeAgent`, model `claude-opus-5-6`, `effort: high`. Claude subagents use `opus` at high effort except for the Fable role below.
 - **Codex reviews** — Delegate separately to Sol (provider `codex`, model `gpt-6.2-sol`) and a fresh Astra reviewer. Use `reasoningEffort: high` for both.
 - **Neon review** — Use provider `antigravity`, model `gemini-4-neon`, `thought_level: xhigh`.
 - **Independent designer** — Start a fresh Astra `delegate_task` with `role: design` and `reasoningEffort: xhigh`.

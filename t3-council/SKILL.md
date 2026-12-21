@@ -16,7 +16,7 @@ Start every role with `delegate_task`, `mode: async`, and a new `clientRequestId
 
 | Role | Provider | Model | Option |
 | --- | --- | --- | --- |
-| Opus adviser | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Opus adviser | `claudeAgent` | `claude-opus-5-6` | `effort: high` |
 | Fable adviser | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 | Sol adviser | `codex` | `gpt-6.2-sol` | `reasoningEffort: high` |
 | Astra adviser | `codex` | `gpt-6.3-astra` | `reasoningEffort: high` |
